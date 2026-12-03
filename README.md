@@ -115,6 +115,32 @@ Playwright starts dev and production-preview servers, checks five routes at 1440
 
 The configuration uses `/usr/bin/google-chrome` when available. Otherwise install Playwright Chromium with `npx playwright install chromium`. Screenshots are saved in `docs/screenshots/`; the HTML report is in `playwright-report/`. See [QA.md](docs/QA.md) for the completed run and remaining limits.
 
+## GitHub Pages deployment
+
+Source repository: https://github.com/santhanaluxmy/Pharmacy-Website
+
+Expected live URL: https://santhanaluxmy.github.io/Pharmacy-Website/
+
+```bash
+npm run build:pages
+npm run preview:pages
+```
+
+Open `http://localhost:4173/Pharmacy-Website/`. The dedicated `github-pages` mode sets Vite's case-sensitive base to `/Pharmacy-Website/`; React Router uses that base automatically. The build creates static entry directories for `/about`, `/products` and `/contact`, so direct links and refreshes work without a server rewrite. GitHub may redirect these directory URLs to their trailing-slash form. Imported images, fonts, CSS and JavaScript receive the same base path. `404.html` retains the existing custom NotFound page for unknown routes (with HTTP 404).
+
+To publish with authenticated Git access:
+
+```bash
+git push origin main
+npm run deploy
+```
+
+`predeploy` builds the Pages version first. `deploy` publishes only `dist/` to `gh-pages` with `.nojekyll`; source code stays on `main`. In the repository's **Settings → Pages → Build and deployment**, choose **Deploy from a branch**, select **gh-pages** and **/(root)**, then **Save**. Leave the custom domain empty for the `.github.io` URL. Check the Pages deployment in the Actions tab, then verify the actual URL, all navigation links, direct page access, refreshes and images before using it on a resume.
+
+Default `npm run build` and `npm run dev` still use `/`, preserving Vercel and local development. Each build replaces the ignored `dist/` output; use `build:pages` or `deploy` before publishing to Pages.
+
+The image-preparation dependency is pinned to patched `sharp@0.35.6`. npm's `allowScripts` approval covers only the reviewed `esbuild@0.28.2` postinstall script. After dependency upgrades, review new script warnings individually; do not approve every package or run `npm audit fix --force` indiscriminately.
+
 ## Vercel deployment
 
 The project is prepared for Vercel but **has not been deployed**, as requested.
